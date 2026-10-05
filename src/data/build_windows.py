@@ -49,11 +49,11 @@ def scale_and_impute(df_train, df_valid, df_test):
     exclude_cols = [ID_COL, LABEL_COL, TIME_COL, "hospital"] + CAT_FEATURES
     num_cols = [c for c in df_train.columns if c not in exclude_cols]
 
-    for col in CAT_FEATURES:
-        if col in df_train.columns:
-            mode_val = df_train[col].mode(dropna=True)[0]
-            for d in (df_train, df_valid, df_test):
-                d[col] = d[col].fillna(mode_val)
+    cat_cols_present = [c for c in CAT_FEATURES if c in df_train.columns]
+    for col in cat_cols_present:
+        mode_val = df_train[col].mode(dropna=True)[0]
+        for d in (df_train, df_valid, df_test):
+            d[col] = d[col].fillna(mode_val)
 
     scaler = StandardScaler()
     df_train[num_cols] = scaler.fit_transform(df_train[num_cols])
@@ -65,7 +65,12 @@ def scale_and_impute(df_train, df_valid, df_test):
     df_valid[num_cols] = imputer.transform(df_valid[num_cols])
     df_test[num_cols] = imputer.transform(df_test[num_cols])
 
-    return df_train, df_valid, df_test, num_cols
+    # Bug fix: categorical features (Gender, Unit1, Unit2) were being cleaned
+    # above but then dropped here, since only `num_cols` was returned as the
+    # final feature list. The reference paper found Unit1/Unit2 to be among
+    # the most predictive features (SHAP analysis), so we include them here.
+    feature_cols = num_cols + cat_cols_present
+    return df_train, df_valid, df_test, feature_cols
 
 def build_windows_for_patient(df_patient, feature_cols):
     df_patient = df_patient.sort_values(TIME_COL).reset_index(drop=True)
