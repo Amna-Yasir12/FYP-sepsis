@@ -9,3 +9,5 @@ reference_code/
 .ipynb_checkpoints/
 data/processed/*.csv
 data/processed/*.pkl
+data/processed/**/*.pkl
+.vscode/

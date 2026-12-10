@@ -36,7 +36,7 @@ def load_all_patients(raw_dir, hospital_label):
     all_dfs = []
     files = sorted(f for f in os.listdir(raw_dir) if f.endswith(".psv"))
     for fname in files:
-        patient_id = fname.replace("p", "").replace(".psv", "")
+        patient_id = fname.replace(".psv", "")[1:]  # strip ".psv" first, then the leading "p"
         filepath = os.path.join(raw_dir, fname)
         df = load_patient_file(filepath, patient_id)
         df["hospital"] = hospital_label

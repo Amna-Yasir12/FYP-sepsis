@@ -3,7 +3,7 @@ import pickle
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import RobustScaler
 from sklearn.experimental import enable_iterative_imputer  # noqa: F401
 from sklearn.impute import IterativeImputer
 
@@ -55,7 +55,7 @@ def scale_and_impute(df_train, df_valid, df_test):
         for d in (df_train, df_valid, df_test):
             d[col] = d[col].fillna(mode_val)
 
-    scaler = StandardScaler()
+    scaler = RobustScaler()
     df_train[num_cols] = scaler.fit_transform(df_train[num_cols])
     df_valid[num_cols] = scaler.transform(df_valid[num_cols])
     df_test[num_cols] = scaler.transform(df_test[num_cols])
